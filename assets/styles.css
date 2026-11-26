@@ -92,6 +92,7 @@ section { padding: 48px 0; }
 .game-body h3 { font-family: "Baloo 2", "Nunito", sans-serif; font-size: 30px; margin: 0; }
 .tag { display: inline-block; font-size: 13px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: #f1e9ff; color: var(--ink); margin: 6px 6px 10px 0; }
 .tag.soon { background: #ffe1ee; color: var(--pink-deep); }
+.tag.live { background: #dcf7e6; color: #1e7a45; }
 .features { margin: 8px 0 18px; padding-left: 20px; }
 .features li { margin: 4px 0; }
 
