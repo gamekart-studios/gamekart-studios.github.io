@@ -44,11 +44,11 @@ a { color: var(--pink-deep); }
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 0; }
 .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
 .brand-mark {
-  width: 40px; height: 40px; border-radius: 12px;
-  background: linear-gradient(135deg, var(--pink), var(--lilac));
-  display: grid; place-items: center; color: #fff;
+  width: 40px; height: 40px; border-radius: 12px; overflow: hidden;
+  background: #16163c url("img/gks-logo.png") center / cover no-repeat;
+  display: grid; place-items: center; color: transparent;
   font-family: "Baloo 2", "Nunito", sans-serif; font-weight: 800; font-size: 20px;
-  box-shadow: 0 6px 14px rgba(233, 90, 146, 0.35);
+  box-shadow: 0 6px 14px rgba(110, 60, 180, 0.35);
 }
 .brand-name { font-family: "Baloo 2", "Nunito", sans-serif; font-weight: 800; font-size: 22px; letter-spacing: 0.2px; }
 .nav { display: flex; gap: 18px; flex-wrap: wrap; }
