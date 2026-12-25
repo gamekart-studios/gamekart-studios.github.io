@@ -4,24 +4,25 @@
   <meta charset="utf-8">
   <meta name="google-site-verification" content="hZ0fvS8iLny_LInIu61l5qGoiHWIPhAMAmMcUAgMQhY" />
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gamekart Studios – Sweet, simple games for families</title>
-  <meta name="description" content="Gamekart Studios makes colorful, kid-friendly mobile games. Meet Sugar Pairs, Gumdrop Dash, Gumdrop Blast and Gumdrop Flap: candy-sweet games for the whole family.">
+  <meta name="theme-color" content="#230f53">
+  <title>Gamekart Studios – Mobile games for kids and families</title>
+  <meta name="description" content="Gamekart Studios is an independent game studio making easy-to-play mobile games for kids and families. Meet Sugar Pairs, Gumdrop Dash, Gumdrop Blast and Gumdrop Flap.">
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Gabarito:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/styles.css?v=2">
 </head>
 <body>
   <header class="site-header">
     <div class="wrap">
       <a class="brand" href="./">
-        <span class="brand-mark">G</span>
+        <span class="brand-mark" aria-hidden="true"></span>
         <span class="brand-name">Gamekart Studios</span>
       </a>
-      <nav class="nav">
+      <nav class="nav" aria-label="Main">
         <a href="#games">Games</a>
-        <a href="#about">About</a>
+        <a class="wide" href="#about">About</a>
         <a href="#contact">Contact</a>
       </nav>
     </div>
@@ -31,201 +32,210 @@
     <section class="hero">
       <div class="wrap">
         <div>
-          <h1>Sweet, simple games for <span>kids &amp; families</span></h1>
-          <p>Gamekart Studios is an independent game studio making colorful, easy-to-play mobile games that are safe and fun for everyone at home.</p>
+          <h1>Games the whole family can play</h1>
+          <p>Gamekart Studios is an independent game studio. We make colorful, easy-to-play mobile games that are safe and fun for everyone at home.</p>
           <div class="btn-row">
-            <a class="btn" href="#games">See our games</a>
-            <a class="btn ghost" href="#contact">Say hello</a>
+            <a class="btn light" href="#games">See our games</a>
+            <a class="btn outline" href="#contact">Contact us</a>
           </div>
         </div>
-        <img class="hero-mascot" src="assets/img/mascot.png" alt="The Sugar Pairs mascot, a cute pink candy character holding a lollipop">
+        <img class="hero-pad" src="assets/img/controller.svg" alt="" width="940" height="680">
       </div>
     </section>
 
-    <section id="games">
+    <section class="games" id="games">
       <div class="wrap">
         <h2 class="section-title">Our games</h2>
-        <p class="section-sub">Made with love, lots of candy and zero sign-ups.</p>
+        <p class="section-sub">Free to play on Android, with family-friendly ads and no sign-ups.</p>
 
-        <article class="game-card">
-          <img class="game-banner" src="assets/img/sugar-pairs-banner.jpg" alt="Sugar Pairs banner with the mascot in a candy land">
-          <div class="game-body">
-            <img class="game-icon" src="assets/img/sugar-pairs-icon.png" alt="Sugar Pairs app icon">
-            <div>
-              <h3>Sugar Pairs</h3>
-              <span class="tag">Puzzle</span><span class="tag">Kids &amp; family</span><span class="tag live">Available on Google Play</span>
-              <p>Flip the candy cards, remember where each treat is hiding and match all the pairs before the timer runs out!</p>
-              <ul class="features">
-                <li>50 hand-tuned levels from easy to tricky</li>
-                <li>Earn up to 3 stars on every level</li>
-                <li>A candy-land map with a mascot that hops along with you</li>
-                <li>Hint, Shuffle and +Time power-ups and a daily gift</li>
-                <li>Trains memory and focus while having fun</li>
-              </ul>
-              <div class="btn-row">
-                <a class="btn" href="https://play.google.com/store/apps/details?id=com.gamekartstudios.sugarpairs" target="_blank" rel="noopener">Get it on Google Play</a>
-                <a class="btn ghost" href="sugar-pairs/privacy.html">Privacy policy</a>
-                <a class="btn ghost" href="sugar-pairs/terms.html">Terms of Service</a>
-              </div>
+        <article class="game" id="sugar-pairs">
+          <div>
+            <a class="trailer" href="https://www.youtube.com/watch?v=mFRO_z-AUHQ" data-video="mFRO_z-AUHQ" data-title="Sugar Pairs gameplay trailer" target="_blank" rel="noopener">
+              <img src="assets/img/sugar-pairs-banner.jpg" alt="Sugar Pairs banner with the mascot in a candy land" width="1024" height="500">
+              <span class="trailer-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.9l14-8.5a1 1 0 0 0 0-1.8l-14-8.5A1 1 0 0 0 6 3.5z"/></svg>Watch trailer</span>
+            </a>
+            <div class="shots">
+              <a href="assets/img/01_MainMenu.jpg"><img src="assets/img/01_MainMenu.jpg" alt="Sugar Pairs main menu" width="1280" height="720" loading="lazy"></a>
+              <a href="assets/img/02_LevelMap.jpg"><img src="assets/img/02_LevelMap.jpg" alt="Sugar Pairs level map" width="1280" height="720" loading="lazy"></a>
+              <a href="assets/img/03_Gameplay.jpg"><img src="assets/img/03_Gameplay.jpg" alt="Sugar Pairs gameplay with candy cards" width="1280" height="720" loading="lazy"></a>
+              <a href="assets/img/05_ThreeStars.jpg"><img src="assets/img/05_ThreeStars.jpg" alt="Sugar Pairs three-star result screen" width="1280" height="720" loading="lazy"></a>
             </div>
           </div>
-          <div class="shots">
-            <img src="assets/img/01_MainMenu.jpg" alt="Sugar Pairs main menu" loading="lazy">
-            <img src="assets/img/02_LevelMap.jpg" alt="Sugar Pairs level map" loading="lazy">
-            <img src="assets/img/03_Gameplay.jpg" alt="Sugar Pairs gameplay with candy cards" loading="lazy">
-            <img src="assets/img/05_ThreeStars.jpg" alt="Sugar Pairs three-star result screen" loading="lazy">
-          </div>
-          <div class="video">
-            <div class="video-frame">
-              <iframe src="https://www.youtube-nocookie.com/embed/mFRO_z-AUHQ" title="Sugar Pairs gameplay trailer" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          <div class="game-info">
+            <div class="game-head">
+              <img class="game-icon" src="assets/img/sugar-pairs-icon.png" alt="Sugar Pairs app icon" width="84" height="84">
+              <div>
+                <h3>Sugar Pairs</h3>
+                <p class="genre">Puzzle · Kids &amp; family</p>
+              </div>
+            </div>
+            <p>Flip the candy cards, remember where each treat is hiding and match all the pairs before the timer runs out!</p>
+            <ul class="features">
+              <li>50 hand-tuned levels from easy to tricky</li>
+              <li>Earn up to 3 stars on every level</li>
+              <li>A candy-land map with a mascot that hops along with you</li>
+              <li>Hint, Shuffle and +Time power-ups and a daily gift</li>
+              <li>Trains memory and focus while having fun</li>
+            </ul>
+            <div class="actions">
+              <a class="btn" href="https://play.google.com/store/apps/details?id=com.gamekartstudios.sugarpairs" target="_blank" rel="noopener">Get it on Google Play</a>
+              <span class="legal"><a href="sugar-pairs/privacy.html">Privacy policy</a><a href="sugar-pairs/terms.html">Terms of Service</a></span>
             </div>
           </div>
         </article>
 
-        <article class="game-card" style="margin-top:28px">
-          <img class="game-banner" src="assets/img/gumdrop-dash-banner.jpg" alt="Gumdrop Dash banner with the mascot running through candy town">
-          <div class="game-body">
-            <img class="game-icon" src="assets/img/gumdrop-dash-icon.png" alt="Gumdrop Dash app icon">
-            <div>
-              <h3>Gumdrop Dash</h3>
-              <span class="tag">Endless runner</span><span class="tag">Kids &amp; family</span><span class="tag live">Available on Google Play</span>
-              <p>Run through a candy town, dodge sweet obstacles and collect the letters to spell each word!</p>
-              <ul class="features">
-                <li>50 levels on a candy-land map, with up to 3 stars each</li>
-                <li>Swipe to switch lanes, jump over bars and dodge moving treats</li>
-                <li>Spell fun words and learn what they mean</li>
-                <li>Magnet, Shield and Sugar Rush power-ups, missions and a daily gift</li>
-              </ul>
-              <div class="btn-row">
-                <a class="btn" href="https://play.google.com/store/apps/details?id=com.gamekartstudios.gumdropdash" target="_blank" rel="noopener">Get it on Google Play</a>
-                <a class="btn ghost" href="gumdrop-dash/privacy.html">Privacy policy</a>
-                <a class="btn ghost" href="gumdrop-dash/terms.html">Terms of Service</a>
-              </div>
+        <article class="game" id="gumdrop-dash">
+          <div>
+            <a class="trailer" href="https://www.youtube.com/watch?v=_F68cdBNy2E" data-video="_F68cdBNy2E" data-title="Gumdrop Dash gameplay trailer" data-portrait target="_blank" rel="noopener">
+              <img src="assets/img/gumdrop-dash-banner.jpg" alt="Gumdrop Dash banner with the mascot running through candy town" width="1200" height="586">
+              <span class="trailer-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.9l14-8.5a1 1 0 0 0 0-1.8l-14-8.5A1 1 0 0 0 6 3.5z"/></svg>Watch trailer</span>
+            </a>
+            <div class="shots portrait">
+              <a href="assets/img/dash_01_MainMenu.jpg"><img src="assets/img/dash_01_MainMenu.jpg" alt="Gumdrop Dash main menu" width="540" height="960" loading="lazy"></a>
+              <a href="assets/img/dash_02_LevelMap.jpg"><img src="assets/img/dash_02_LevelMap.jpg" alt="Gumdrop Dash level map" width="540" height="960" loading="lazy"></a>
+              <a href="assets/img/dash_04_Gameplay.jpg"><img src="assets/img/dash_04_Gameplay.jpg" alt="Gumdrop Dash gameplay in candy town" width="540" height="960" loading="lazy"></a>
+              <a href="assets/img/dash_06_LevelComplete.jpg"><img src="assets/img/dash_06_LevelComplete.jpg" alt="Gumdrop Dash level complete screen" width="540" height="960" loading="lazy"></a>
             </div>
           </div>
-          <div class="shots portrait">
-            <img src="assets/img/dash_01_MainMenu.jpg" alt="Gumdrop Dash main menu" loading="lazy">
-            <img src="assets/img/dash_02_LevelMap.jpg" alt="Gumdrop Dash level map" loading="lazy">
-            <img src="assets/img/dash_04_Gameplay.jpg" alt="Gumdrop Dash gameplay in candy town" loading="lazy">
-            <img src="assets/img/dash_06_LevelComplete.jpg" alt="Gumdrop Dash level complete screen" loading="lazy">
-          </div>
-          <div class="video">
-            <div class="video-frame portrait">
-              <iframe src="https://www.youtube-nocookie.com/embed/_F68cdBNy2E" title="Gumdrop Dash gameplay trailer" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          <div class="game-info">
+            <div class="game-head">
+              <img class="game-icon" src="assets/img/gumdrop-dash-icon.png" alt="Gumdrop Dash app icon" width="84" height="84">
+              <div>
+                <h3>Gumdrop Dash</h3>
+                <p class="genre">Endless runner · Kids &amp; family</p>
+              </div>
+            </div>
+            <p>Run through a candy town, dodge sweet obstacles and collect the letters to spell each word!</p>
+            <ul class="features">
+              <li>50 levels on a candy-land map, with up to 3 stars each</li>
+              <li>Swipe to switch lanes, jump over bars and dodge moving treats</li>
+              <li>Spell fun words and learn what they mean</li>
+              <li>Magnet, Shield and Sugar Rush power-ups, missions and a daily gift</li>
+            </ul>
+            <div class="actions">
+              <a class="btn" href="https://play.google.com/store/apps/details?id=com.gamekartstudios.gumdropdash" target="_blank" rel="noopener">Get it on Google Play</a>
+              <span class="legal"><a href="gumdrop-dash/privacy.html">Privacy policy</a><a href="gumdrop-dash/terms.html">Terms of Service</a></span>
             </div>
           </div>
         </article>
 
-        <article class="game-card" style="margin-top:28px">
-          <img class="game-banner" src="assets/img/gumdrop-blast-banner.jpg" alt="Gumdrop Blast banner with the mascot on the candy cannon">
-          <div class="game-body">
-            <img class="game-icon" src="assets/img/gumdrop-blast-icon.png" alt="Gumdrop Blast app icon">
-            <div>
-              <h3>Gumdrop Blast</h3>
-              <span class="tag">Shooter</span><span class="tag">Kids &amp; family</span><span class="tag live">Available on Google Play</span>
-              <p>Ride the candy cannon, aim carefully and pop the letters in the right order to spell each word!</p>
-              <ul class="features">
-                <li>50 levels in 5 candy zones, with up to 3 stars each</li>
-                <li>Tap to shoot as the cannon swings and the cart rolls</li>
-                <li>Watch out for tricky extra letters as the levels get harder</li>
-                <li>Spell fun words and learn what they mean</li>
-              </ul>
-              <div class="btn-row">
-                <a class="btn" href="https://play.google.com/store/apps/details?id=com.gamekartstudios.gumdropblast" target="_blank" rel="noopener">Get it on Google Play</a>
-                <a class="btn ghost" href="gumdrop-blast/privacy.html">Privacy policy</a>
-                <a class="btn ghost" href="gumdrop-blast/terms.html">Terms of Service</a>
-              </div>
+        <article class="game" id="gumdrop-blast">
+          <div>
+            <a class="trailer" href="https://www.youtube.com/watch?v=CSEzNzM2Evg" data-video="CSEzNzM2Evg" data-title="Gumdrop Blast gameplay trailer" target="_blank" rel="noopener">
+              <img src="assets/img/gumdrop-blast-banner.jpg" alt="Gumdrop Blast banner with the mascot on the candy cannon" width="1200" height="586">
+              <span class="trailer-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.9l14-8.5a1 1 0 0 0 0-1.8l-14-8.5A1 1 0 0 0 6 3.5z"/></svg>Watch trailer</span>
+            </a>
+            <div class="shots">
+              <a href="assets/img/blast_02_LevelMap.jpg"><img src="assets/img/blast_02_LevelMap.jpg" alt="Gumdrop Blast level map" width="1280" height="720" loading="lazy"></a>
+              <a href="assets/img/blast_04_Gameplay.jpg"><img src="assets/img/blast_04_Gameplay.jpg" alt="Gumdrop Blast gameplay, popping the letters of PLUM" width="1280" height="720" loading="lazy"></a>
+              <a href="assets/img/blast_05_RepeatedLetters.jpg"><img src="assets/img/blast_05_RepeatedLetters.jpg" alt="Gumdrop Blast gameplay spelling TOFFEE" width="1280" height="720" loading="lazy"></a>
+              <a href="assets/img/blast_06_WordMeaning.jpg"><img src="assets/img/blast_06_WordMeaning.jpg" alt="Gumdrop Blast result card with the word and its meaning" width="1280" height="720" loading="lazy"></a>
             </div>
           </div>
-          <div class="shots">
-            <img src="assets/img/blast_02_LevelMap.jpg" alt="Gumdrop Blast level map" loading="lazy">
-            <img src="assets/img/blast_04_Gameplay.jpg" alt="Gumdrop Blast gameplay, popping the letters of PLUM" loading="lazy">
-            <img src="assets/img/blast_05_RepeatedLetters.jpg" alt="Gumdrop Blast gameplay spelling TOFFEE" loading="lazy">
-            <img src="assets/img/blast_06_WordMeaning.jpg" alt="Gumdrop Blast result card with the word and its meaning" loading="lazy">
-          </div>
-          <div class="video">
-            <div class="video-frame">
-              <iframe src="https://www.youtube-nocookie.com/embed/CSEzNzM2Evg" title="Gumdrop Blast gameplay trailer" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          <div class="game-info">
+            <div class="game-head">
+              <img class="game-icon" src="assets/img/gumdrop-blast-icon.png" alt="Gumdrop Blast app icon" width="84" height="84">
+              <div>
+                <h3>Gumdrop Blast</h3>
+                <p class="genre">Shooter · Kids &amp; family</p>
+              </div>
+            </div>
+            <p>Ride the candy cannon, aim carefully and pop the letters in the right order to spell each word!</p>
+            <ul class="features">
+              <li>50 levels in 5 candy zones, with up to 3 stars each</li>
+              <li>Tap to shoot as the cannon swings and the cart rolls</li>
+              <li>Watch out for tricky extra letters as the levels get harder</li>
+              <li>Spell fun words and learn what they mean</li>
+            </ul>
+            <div class="actions">
+              <a class="btn" href="https://play.google.com/store/apps/details?id=com.gamekartstudios.gumdropblast" target="_blank" rel="noopener">Get it on Google Play</a>
+              <span class="legal"><a href="gumdrop-blast/privacy.html">Privacy policy</a><a href="gumdrop-blast/terms.html">Terms of Service</a></span>
             </div>
           </div>
         </article>
 
-        <article class="game-card" style="margin-top:28px">
-          <img class="game-banner" src="assets/img/gumdrop-flap-banner.jpg" alt="Gumdrop Flap banner with the winged mascot flying over candy land">
-          <div class="game-body">
-            <img class="game-icon" src="assets/img/gumdrop-flap-icon.png" alt="Gumdrop Flap app icon">
-            <div>
-              <h3>Gumdrop Flap</h3>
-              <span class="tag">Arcade</span><span class="tag">Kids &amp; family</span><span class="tag soon">Coming soon to Google Play</span>
-              <p>Flap your wings through the candy pillars and catch the letters in the right order to spell each word!</p>
-              <ul class="features">
-                <li>50 levels on a candy-land map, with up to 3 stars each</li>
-                <li>Tap to flap between the pillars and catch the right letters</li>
-                <li>Dodge tricky extra letters and collect coins along the way</li>
-                <li>Spell fun words and learn what they mean</li>
-                <li>Dress the mascot in new outfits from the shop</li>
-              </ul>
-              <div class="btn-row">
-                <a class="btn ghost" href="gumdrop-flap/privacy.html">Privacy policy</a>
-                <a class="btn ghost" href="gumdrop-flap/terms.html">Terms of Service</a>
-              </div>
+        <article class="game" id="gumdrop-flap">
+          <div>
+            <a class="trailer" href="https://www.youtube.com/watch?v=8AMfmqmMdms" data-video="8AMfmqmMdms" data-title="Gumdrop Flap gameplay trailer" target="_blank" rel="noopener">
+              <img src="assets/img/gumdrop-flap-banner.jpg" alt="Gumdrop Flap banner with the winged mascot flying over candy land" width="1200" height="586">
+              <span class="trailer-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.9l14-8.5a1 1 0 0 0 0-1.8l-14-8.5A1 1 0 0 0 6 3.5z"/></svg>Watch trailer</span>
+            </a>
+            <div class="shots">
+              <a href="assets/img/flap_02_LevelMap.jpg"><img src="assets/img/flap_02_LevelMap.jpg" alt="Gumdrop Flap level map" width="1280" height="720" loading="lazy"></a>
+              <a href="assets/img/flap_03_SpellTheWord.jpg"><img src="assets/img/flap_03_SpellTheWord.jpg" alt="Gumdrop Flap level start, spell BEE" width="1280" height="720" loading="lazy"></a>
+              <a href="assets/img/flap_05_CatchLetters.jpg"><img src="assets/img/flap_05_CatchLetters.jpg" alt="Gumdrop Flap gameplay, catching the letters between candy pillars" width="1280" height="720" loading="lazy"></a>
+              <a href="assets/img/flap_06_ThreeStars.jpg"><img src="assets/img/flap_06_ThreeStars.jpg" alt="Gumdrop Flap three-star result card with the word and its meaning" width="1280" height="720" loading="lazy"></a>
             </div>
           </div>
-          <div class="shots">
-            <img src="assets/img/flap_02_LevelMap.jpg" alt="Gumdrop Flap level map" loading="lazy">
-            <img src="assets/img/flap_03_SpellTheWord.jpg" alt="Gumdrop Flap level start, spell BEE" loading="lazy">
-            <img src="assets/img/flap_05_CatchLetters.jpg" alt="Gumdrop Flap gameplay, catching the letters between candy pillars" loading="lazy">
-            <img src="assets/img/flap_06_ThreeStars.jpg" alt="Gumdrop Flap three-star result card with the word and its meaning" loading="lazy">
-          </div>
-          <div class="video">
-            <div class="video-frame">
-              <iframe src="https://www.youtube-nocookie.com/embed/8AMfmqmMdms" title="Gumdrop Flap gameplay trailer" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+          <div class="game-info">
+            <div class="game-head">
+              <img class="game-icon" src="assets/img/gumdrop-flap-icon.png" alt="Gumdrop Flap app icon" width="84" height="84">
+              <div>
+                <h3>Gumdrop Flap</h3>
+                <p class="genre">Arcade · Kids &amp; family</p>
+              </div>
+            </div>
+            <p>Flap your wings through the candy pillars and catch the letters in the right order to spell each word!</p>
+            <ul class="features">
+              <li>50 levels on a candy-land map, with up to 3 stars each</li>
+              <li>Tap to flap between the pillars and catch the right letters</li>
+              <li>Dodge tricky extra letters and collect coins along the way</li>
+              <li>Spell fun words and learn what they mean</li>
+              <li>Dress the mascot in new outfits from the shop</li>
+            </ul>
+            <div class="actions">
+              <span class="soon">Coming soon to Google Play</span>
+              <span class="legal"><a href="gumdrop-flap/privacy.html">Privacy policy</a><a href="gumdrop-flap/terms.html">Terms of Service</a></span>
             </div>
           </div>
         </article>
       </div>
     </section>
 
-    <section id="about">
+    <section class="about" id="about">
       <div class="wrap">
-        <h2 class="section-title">About us</h2>
-        <p class="section-sub">Small studio, big love for playful design.</p>
-        <div class="cards">
-          <div class="mini-card">
-            <div class="emoji">🍬</div>
-            <h4>Joyful by design</h4>
-            <p>Bright worlds, cute characters and happy sounds that make every tap feel sweet.</p>
-          </div>
-          <div class="mini-card">
-            <div class="emoji">👨‍👩‍👧</div>
-            <h4>Made for families</h4>
-            <p>Simple controls and gentle challenges, so kids and grown-ups can play together.</p>
-          </div>
-          <div class="mini-card">
-            <div class="emoji">🔒</div>
-            <h4>Safe and private</h4>
-            <p>No accounts, no personal data collection, and only family-friendly ads.</p>
-          </div>
+        <div>
+          <h2 class="section-title">About the studio</h2>
+          <p class="section-sub">We are a small, independent studio with a big love for playful design. Every game we make should be easy to start, gentle for children and fun for the grown-ups too.</p>
         </div>
+        <ul class="points">
+          <li>
+            <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#5b2bd9"/><path d="M17 23h6v-6a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v6h6a3 3 0 0 1 3 3v4a3 3 0 0 1-3 3h-6v6a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3v-6h-6a3 3 0 0 1-3-3v-4a3 3 0 0 1 3-3z" fill="#fff"/><circle cx="50" cy="38" r="5" fill="#ff8dbb"/><circle cx="40" cy="48" r="5" fill="#7ccbff"/></svg>
+            <div>
+              <h3>Playful by design</h3>
+              <p>Bright worlds, friendly characters and happy sounds that make every game a joy to pick up.</p>
+            </div>
+          </li>
+          <li>
+            <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#5b2bd9"/><circle cx="26" cy="22" r="8.5" fill="#fff"/><path d="M11 50v-2a15 15 0 0 1 30 0v2z" fill="#fff"/><path d="M31.5 51.5v-2a11 11 0 0 1 22 0v2z" fill="#7ccbff" stroke="#5b2bd9" stroke-width="3"/><circle cx="42.5" cy="32" r="7.5" fill="#7ccbff" stroke="#5b2bd9" stroke-width="3"/></svg>
+            <div>
+              <h3>Made for families</h3>
+              <p>Simple controls and gentle challenges, so kids and grown-ups can play together.</p>
+            </div>
+          </li>
+          <li>
+            <svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#5b2bd9"/><path d="M32 11l18 6.5V31c0 11-7.5 18-18 22-10.5-4-18-11-18-22V17.5z" fill="#fff"/><path d="M24 31.5l6 6 11-12" fill="none" stroke="#5b2bd9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div>
+              <h3>Safe and private</h3>
+              <p>No accounts, no personal details to fill in, and only family-friendly ads.</p>
+            </div>
+          </li>
+        </ul>
       </div>
     </section>
 
-    <section id="contact">
+    <section class="contact" id="contact">
       <div class="wrap">
-        <div class="contact">
+        <div>
           <h2 class="section-title">Get in touch</h2>
           <p class="section-sub">Questions, ideas or feedback? We'd love to hear from you.</p>
-          <a class="btn" href="mailto:gamekartstudios.developer@gmail.com">gamekartstudios.developer@gmail.com</a>
+          <a class="btn light" href="mailto:gamekartstudios.developer@gmail.com">gamekartstudios.developer@gmail.com</a>
+        </div>
+        <div>
           <p class="social-title">Follow us for new games and updates</p>
-          <div class="btn-row social">
-            <a class="btn ghost" href="https://www.facebook.com/GamekartStudios" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>
-              Facebook
-            </a>
-            <a class="btn ghost" href="https://www.instagram.com/gamekartstudios/" target="_blank" rel="noopener">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>
-              Instagram
-            </a>
+          <div class="btn-row">
+            <a class="btn outline" href="https://www.facebook.com/GamekartStudios" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>Facebook</a>
+            <a class="btn outline" href="https://www.instagram.com/gamekartstudios/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>Instagram</a>
           </div>
         </div>
       </div>
@@ -234,10 +244,100 @@
 
   <footer class="site-footer">
     <div class="wrap">
-      <span>© <span id="year">2026</span> Gamekart Studios · <a href="https://www.facebook.com/GamekartStudios" target="_blank" rel="noopener">Facebook</a> · <a href="https://www.instagram.com/gamekartstudios/" target="_blank" rel="noopener">Instagram</a></span>
-      <span><a href="sugar-pairs/privacy.html">Sugar Pairs privacy policy</a> · <a href="sugar-pairs/terms.html">Terms of Service</a> · <a href="gumdrop-dash/privacy.html">Gumdrop Dash privacy policy</a> · <a href="gumdrop-dash/terms.html">Terms of Service</a> · <a href="gumdrop-blast/privacy.html">Gumdrop Blast privacy policy</a> · <a href="gumdrop-blast/terms.html">Terms of Service</a> · <a href="gumdrop-flap/privacy.html">Gumdrop Flap privacy policy</a> · <a href="gumdrop-flap/terms.html">Terms of Service</a></span>
+      <div class="foot-brand">
+        <a class="brand" href="./">
+          <span class="brand-mark" aria-hidden="true"></span>
+          <span class="brand-name">Gamekart Studios</span>
+        </a>
+        <p>© <span id="year">2026</span> Gamekart Studios</p>
+      </div>
+      <nav class="foot-games" aria-label="Privacy and terms for each game">
+        <div>
+          <p>Sugar Pairs</p>
+          <a href="sugar-pairs/privacy.html">Privacy policy</a>
+          <a href="sugar-pairs/terms.html">Terms of Service</a>
+        </div>
+        <div>
+          <p>Gumdrop Dash</p>
+          <a href="gumdrop-dash/privacy.html">Privacy policy</a>
+          <a href="gumdrop-dash/terms.html">Terms of Service</a>
+        </div>
+        <div>
+          <p>Gumdrop Blast</p>
+          <a href="gumdrop-blast/privacy.html">Privacy policy</a>
+          <a href="gumdrop-blast/terms.html">Terms of Service</a>
+        </div>
+        <div>
+          <p>Gumdrop Flap</p>
+          <a href="gumdrop-flap/privacy.html">Privacy policy</a>
+          <a href="gumdrop-flap/terms.html">Terms of Service</a>
+        </div>
+      </nav>
     </div>
   </footer>
-  <script>document.getElementById("year").textContent = new Date().getFullYear();</script>
+
+  <dialog class="viewer" id="viewer" aria-label="Trailers and screenshots">
+    <button class="viewer-close" type="button" aria-label="Close" autofocus><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <div class="stage"></div>
+    <button class="viewer-prev" type="button" aria-label="Previous picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="viewer-next" type="button" aria-label="Next picture"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+  </dialog>
+
+  <script>
+    document.getElementById("year").textContent = new Date().getFullYear();
+
+    // Opens trailers and screenshots on top of the page. Without this script they are ordinary links.
+    const viewer = document.getElementById("viewer");
+    if (viewer.showModal) {
+      const stage = viewer.querySelector(".stage");
+      const prev = viewer.querySelector(".viewer-prev");
+      const next = viewer.querySelector(".viewer-next");
+      let shots = [], current = 0;
+
+      const show = item => {
+        stage.replaceChildren(item);
+        prev.hidden = next.hidden = shots.length < 2;
+        if (!viewer.open) viewer.showModal();
+      };
+      const showShot = index => {
+        current = (index + shots.length) % shots.length;
+        const img = new Image();
+        img.src = shots[current].href;
+        img.alt = shots[current].firstElementChild.alt;
+        show(img);
+      };
+      const showTrailer = link => {
+        const frame = document.createElement("iframe");
+        frame.src = `https://www.youtube-nocookie.com/embed/${link.dataset.video}?autoplay=1&rel=0`;
+        frame.title = link.dataset.title;
+        frame.allow = "accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture";
+        frame.referrerPolicy = "strict-origin-when-cross-origin";
+        frame.allowFullscreen = true;
+        frame.classList.toggle("portrait", "portrait" in link.dataset);
+        shots = [];
+        show(frame);
+      };
+
+      document.getElementById("games").addEventListener("click", event => {
+        const link = event.target.closest(".trailer, .shots a");
+        if (!link || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        event.preventDefault();
+        if (link.matches(".trailer")) return showTrailer(link);
+        shots = [...link.parentElement.children];
+        showShot(shots.indexOf(link));
+      });
+      prev.addEventListener("click", () => showShot(current - 1));
+      next.addEventListener("click", () => showShot(current + 1));
+      viewer.addEventListener("keydown", event => {
+        if (!shots.length) return;
+        if (event.key === "ArrowLeft") showShot(current - 1);
+        if (event.key === "ArrowRight") showShot(current + 1);
+      });
+      viewer.addEventListener("click", event => {
+        if (event.target === viewer || event.target === stage || event.target.closest(".viewer-close")) viewer.close();
+      });
+      viewer.addEventListener("close", () => { if (!viewer.open) stage.replaceChildren(); });
+    }
+  </script>
 </body>
 </html>
