@@ -63,9 +63,10 @@ p, li { text-wrap: pretty; }
 .btn.outline { background: transparent; color: #fff; border-color: rgba(230, 237, 255, .45); }
 .btn.outline:hover { background: var(--night-soft); border-color: #fff; color: #fff; }
 .btn svg { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.btn img { width: 28px; height: 28px; flex: none; }
 .btn-row { display: flex; gap: 14px; flex-wrap: wrap; }
 
-.hero :focus-visible, .site-header :focus-visible, .contact :focus-visible, .site-footer :focus-visible { outline-color: #fff; }
+.hero :focus-visible, .site-header :focus-visible, .games :focus-visible, .contact :focus-visible, .site-footer :focus-visible { outline-color: #fff; }
 
 /* Hero */
 .hero { position: relative; overflow: hidden; background: var(--night); color: #fff; }
@@ -80,21 +81,39 @@ p, li { text-wrap: pretty; }
 /* Moving 3D pictures (3d/scene.js). They fade in over the still ones. */
 .scene { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .5s; }
 .is-3d .scene { opacity: 1; }
-.hero-pad, .contact::before { transition: opacity .5s; }
-.is-3d .hero-pad, .contact.is-3d::before { opacity: 0; }
+.hero-pad, .game::before, .contact::before { transition: opacity .5s; }
+.is-3d .hero-pad, .is-3d .game::before, .contact.is-3d::before { opacity: 0; }
 
 /* Sections */
 .section-title { font-size: clamp(34px, 4.4vw, 52px); font-weight: 800; }
 .section-sub { font-size: 19px; color: var(--ink-soft); margin: 12px 0 0; max-width: 620px; }
 
-/* Games */
-.games { padding: 88px 0 40px; }
+/* Games. The wall behind them changes its violet from game to game. */
+.games { --ice-soft: #e4dffa; position: relative; overflow: hidden; overflow: clip; padding: 88px 0 40px; color: #fff; background: linear-gradient(#2e1468, #28186d 36%, #3a1466 62%, #261a6f 90%); }
+.games .wrap { position: relative; z-index: 1; }
+/* A tap on the background lets a piece jump out: only links and buttons should flash */
+.games { -webkit-tap-highlight-color: transparent; }
+.games :is(a, button) { -webkit-tap-highlight-color: rgba(255, 255, 255, .2); }
+.games .section-sub { color: var(--ice-soft); }
+.games .btn { background: #fff; color: var(--night); }
+.games .btn:hover { background: var(--ice); }
+/* The 3D picture stays in the window while the games scroll over it */
+.backdrop { position: absolute; inset: 0; pointer-events: none; }
+.backdrop .scene { position: sticky; inset: 0 auto auto 0; display: block; height: 100vh; height: 100lvh; }
+.backdrop::after { content: ""; position: absolute; inset: 0 0 auto; height: 110px; background: linear-gradient(rgba(18, 7, 48, .6), transparent); }
 .game { position: relative; perspective: 1400px; perspective-origin: 30% 50%; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 28px 56px; align-items: center; padding: 56px 0; }
 .game:first-of-type { padding-top: 40px; }
-.game + .game { border-top: 1px solid var(--line); }
+/* One large shape behind each game. The 3D one takes its place and size from here. */
+.game::before { content: ""; position: absolute; z-index: -1; width: 640px; height: 640px; left: -330px; top: -170px; background: var(--shape) center / contain no-repeat; opacity: .07; }
+.game { --accent: #ff86b7; --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Ccircle r='48' fill='none' stroke='%23fff' stroke-width='28'/%3E%3C/svg%3E"); }
+.game:nth-of-type(4n + 2) { --accent: #6fc3ff; --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Cpath d='M18.4 0L-15.3 19.9V-19.9z' fill='%23fff' stroke='%23fff' stroke-width='41.6' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.game:nth-of-type(4n + 3) { --accent: #c795ff; --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Cpath d='M0-39.1L13.9-19.2 37.2-12.1 22.5 7.3 23 31.6 0 23.7-23 31.6-22.5 7.3-37.2-12.1-13.9-19.2z' fill='%23fff' stroke='%23fff' stroke-width='30.8' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.game:nth-of-type(4n + 4) { --accent: #74d6ff; --shape: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-64 -64 128 128'%3E%3Cpath d='M0 45C-14 36-50 14-50-14-50-34-38-45-25-45-13-45-4-37 0-23 4-37 13-45 25-45 38-45 50-34 50-14 50 14 14 36 0 45z' fill='%23fff'/%3E%3C/svg%3E"); }
+.game:nth-of-type(even)::before { width: 780px; height: 780px; left: calc(100% - 560px); top: calc(50% - 390px); }
+.game:nth-of-type(4n + 3)::before { width: 720px; height: 720px; left: -340px; top: 20px; }
 /* The pictures stand in 3D space: they follow the mouse (3d/scene.js) and the screenshots come forward */
 .media { transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .3s ease-out; }
-.trailer { position: relative; display: block; border-radius: var(--radius); overflow: hidden; text-decoration: none; }
+.trailer { position: relative; display: block; border-radius: var(--radius); overflow: hidden; text-decoration: none; box-shadow: 0 26px 60px rgba(9, 2, 32, .5); }
 .trailer img { width: 100%; aspect-ratio: 1024 / 500; object-fit: cover; }
 /* Soft light that moves over the picture with the mouse */
 .trailer::after { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .3s; background: radial-gradient(circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, .34), transparent 42%); }
@@ -105,7 +124,7 @@ p, li { text-wrap: pretty; }
 .trailer:hover .trailer-label { background: var(--violet); }
 .trailer-label svg { width: 18px; height: 18px; fill: currentColor; }
 .shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; transform-style: preserve-3d; }
-.shots a { display: block; border-radius: 12px; overflow: hidden; transition: transform .3s ease-out; }
+.shots a { display: block; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 22px rgba(9, 2, 32, .38); transition: transform .3s ease-out; }
 .shots img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .shots.portrait img { aspect-ratio: 9 / 16; }
 @media (hover: hover) and (min-width: 601px) and (prefers-reduced-motion: no-preference) {
@@ -124,19 +143,19 @@ p, li { text-wrap: pretty; }
 .game-head { display: flex; align-items: center; gap: 18px; }
 .game-icon { width: 84px; height: 84px; border-radius: 20px; flex: none; }
 .game-head h3 { font-size: 36px; }
-.genre { margin: 6px 0 0; color: var(--ink-soft); }
-.game-info > p { margin: 22px 0 0; }
-.features { margin: 18px 0 0; padding: 0; list-style: none; }
+.genre { margin: 6px 0 0; color: var(--ice-soft); }
+.game-info > p { margin: 22px 0 0; color: var(--ice); }
+.features { margin: 18px 0 0; padding: 0; list-style: none; color: var(--ice); }
 .features li { position: relative; padding: 5px 0 5px 30px; line-height: 1.45; }
 .features li::before {
   content: ""; position: absolute; left: 2px; top: 11px; width: 14px; height: 8px;
-  border-left: 3px solid var(--violet); border-bottom: 3px solid var(--violet); transform: rotate(-45deg) scale(.85); border-radius: 1px;
+  border-left: 3px solid var(--accent); border-bottom: 3px solid var(--accent); transform: rotate(-45deg) scale(.85); border-radius: 1px;
 }
 .actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 22px; margin-top: 26px; }
-.soon { display: inline-flex; align-items: center; min-height: 52px; padding: 10px 22px; border-radius: 14px; background: var(--lilac); color: var(--violet-dark); font-weight: 700; }
+.soon { display: inline-flex; align-items: center; min-height: 52px; padding: 10px 22px; border-radius: 14px; background: rgba(230, 237, 255, .14); color: #fff; font-weight: 700; }
 .legal { display: flex; flex-wrap: wrap; gap: 4px 22px; font-size: 16px; }
-.legal a { color: var(--ink-soft); text-underline-offset: 3px; padding: 4px 0; }
-.legal a:hover { color: var(--violet); }
+.legal a { color: var(--ice-soft); text-underline-offset: 3px; padding: 4px 0; }
+.legal a:hover { color: #fff; }
 
 /* About */
 .about { background: var(--lilac); padding: 88px 0; }
@@ -205,6 +224,8 @@ html:has(.viewer[open]) { overflow: hidden; }
   .hero .wrap::before { left: 50%; top: auto; bottom: -330px; transform: translateX(-50%); }
   .games { padding-top: 64px; }
   .game { grid-template-columns: minmax(0, 1fr); padding: 44px 0; }
+  .game::before, .game:nth-of-type(even)::before, .game:nth-of-type(4n + 3)::before { width: 620px; height: 620px; left: calc(100% - 330px); top: auto; bottom: -40px; }
+  .game:nth-of-type(odd)::before { left: calc(100% - 290px); }
   .about, .contact { padding: 64px 0; }
   .about .wrap, .contact .wrap { grid-template-columns: minmax(0, 1fr); }
   .foot-games { grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
@@ -225,7 +246,7 @@ html:has(.viewer[open]) { overflow: hidden; }
   .hero-pad { margin-top: 20px; margin-bottom: -46px; }
   .hero .wrap::before { width: 480px; height: 480px; bottom: -190px; }
   .section-sub { font-size: 17px; }
-  .shots { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin-right: -20px; padding-right: 20px; scrollbar-width: none; }
+  .shots { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; margin: 12px -20px -26px 0; padding: 0 20px 26px 0; scrollbar-width: none; }
   .shots::-webkit-scrollbar { display: none; }
   .shots a { flex: none; width: 236px; scroll-snap-align: start; }
   .shots.portrait a { width: 138px; }
@@ -236,6 +257,7 @@ html:has(.viewer[open]) { overflow: hidden; }
   .points li { grid-template-columns: 52px minmax(0, 1fr); gap: 4px 16px; align-items: start; }
   .points svg { width: 52px; height: 52px; }
   .points h3 { font-size: 21px; }
+  .game::before, .game:nth-of-type(even)::before, .game:nth-of-type(4n + 3)::before { width: 440px; height: 440px; left: calc(100% - 230px); bottom: -10px; }
   .contact::before { width: 640px; height: 640px; right: -330px; top: 66%; }
   .contact .btn.light { width: 100%; padding: 10px 14px; font-size: clamp(14px, 4vw, 16px); }
   .contact .btn.outline { padding-inline: 18px; }

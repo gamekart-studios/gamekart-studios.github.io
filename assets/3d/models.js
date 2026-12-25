@@ -1,4 +1,5 @@
-/* Builds the 3D shapes for the website: the studio controller, the direction pad and the small game pieces.
+/* Builds the 3D shapes for the website: the studio controller, the direction pad, the large shapes behind the games
+   and the small game pieces.
    Runs in a background worker so the page stays smooth. Units are those of img/controller.svg,
    with the middle of the controller at 0,0, y pointing up and z pointing at the viewer. */
 "use strict";
@@ -46,8 +47,8 @@ function rounded(points, cut, steps) {
   return out;
 }
 
-/* Spaces an anticlockwise outline evenly and adds the outward direction at every point */
-function edge(points, count) {
+/* Spaces an outline evenly */
+function evenly(points, count) {
   const len = [0];
   points.forEach((p, i) => { const q = points[(i + 1) % points.length]; len.push(len[i] + Math.hypot(q[0] - p[0], q[1] - p[1])); });
   const total = len[points.length], even = [];
@@ -57,6 +58,19 @@ function edge(points, count) {
     const k = (at - len[s]) / (len[s + 1] - len[s] || 1), p = points[s], q = points[(s + 1) % points.length];
     even.push([p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k]);
   }
+  return even;
+}
+
+/* Makes sharp tips round: every pass moves each point a little towards its neighbours */
+function softened(points, count, passes) {
+  let p = evenly(points, count);
+  while (passes--) p = p.map(([x, y], i) => { const a = p[(i + count - 1) % count], b = p[(i + 1) % count]; return [(a[0] + 2 * x + b[0]) / 4, (a[1] + 2 * y + b[1]) / 4]; });
+  return p;
+}
+
+/* Spaces an anticlockwise outline evenly and adds the outward direction at every point */
+function edge(points, count) {
+  const even = evenly(points, count);
   return even.map((p, i) => {
     const a = even[(i + count - 1) % count], b = even[(i + 1) % count], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
     return { x: p[0], y: p[1], nx: (b[1] - a[1]) / l, ny: (a[0] - b[0]) / l };
@@ -177,6 +191,10 @@ function shadow(half, step, x1, y1, reach) {
   const { grid, w, h } = edgeField(half, step, x1, -y1, y1);
   return { w, h, step, y1, data: Uint8Array.from(grid, d => clamp(.5 + d / reach / 2, 0, 1) * 255) };
 }
+function ringShadow(R, r, step, y1, reach) {
+  const w = Math.ceil(y1 / step) + 2, h = Math.ceil(2 * y1 / step) + 1;
+  return { w, h, step, y1, data: Uint8Array.from({ length: w * h }, (_, i) => clamp(.5 + (r - Math.abs(Math.hypot(i % w * step, (i / w | 0) * step - y1) - R)) / reach / 2, 0, 1) * 255) };
+}
 
 /* An inflated shape: "thick" to each side, and flat only further than "round" from its edge */
 function balloon(half, thick, round, soften) {
@@ -186,7 +204,21 @@ function balloon(half, thick, round, soften) {
 
 /* ---------- Everything the page needs ---------- */
 
-function build() {
+/* Packs shapes so they can be handed over without copying */
+function pack(shapes, rest) {
+  const models = { shapes: {}, ...rest }, move = [];
+  for (const [name, m] of Object.entries(shapes)) {
+    const data = new Float32Array(m.p.length * 2);
+    for (let v = 0; v < m.p.length; v += 3) data.set([m.p[v], m.p[v + 1], m.p[v + 2], m.n[v], m.n[v + 1], m.n[v + 2]], v * 2);
+    const index = new Uint16Array(m.i);
+    models.shapes[name] = { data, index };
+    move.push(data.buffer, index.buffer);
+  }
+  return [models, move];
+}
+
+/* Comes in two parts, so the controller at the top of the page never waits for the large shapes further down */
+function* build() {
   // The controller body: thicker in the middle, rounded at the edge, with hand grips that lean back
   const half = fromSvg(OUTLINE, 14), field = edgeField(half, 4, 440, -280, 260), edgeAt = field.soft(2), softEdgeAt = field.soft(26), ROUND = 52;
   const lean = y => -62 * Math.pow(smooth(285, 590, 330 - y), 1.6);
@@ -202,12 +234,11 @@ function build() {
   const plusFace = [[.8, 0], [.6, -.1, .02], [.42, -.6, .12], [.28, -1.8, .22], [.14, -3, .12], [0, -3.4]];
   const key = [[0, -4], [0, 1.8], [-.6, 3.4], [-1.6, 4.5], [-3, 5]], keyFace = [[.6, 0], [.3, 0], [0, 0]];
 
-  const shapes = {
+  yield pack({
     body: skin([-430, -272, -112], [430, 246, 66], 9, body),
     trigger: skin([-90, -78, -46], [90, 78, 46], 9, (x, y, z) => (Math.pow(Math.pow(Math.abs(x) / 80, 2.6) + Math.pow(Math.abs(y) / 68, 2.6) + Math.pow(Math.abs(z) / 36, 2.6), 1 / 2.6) - 1) * 50),
     well: loft(circle(72), [[91, -16], [91, -2], [89.5, 1], [86.5, 2.2], [83.5, 1], [81.5, -2], [80, -8], [77, -10.8], [70, -11.5], [40, -12], [0, -12]]),
     plus: loft(edge(plus(9), 160), [[0, -13], [0, 5], [-1, 8.5], [-3.5, 11.3], [-7, 12.5]], plusFace),
-    bigPlus: loft(edge(plus(11), 420), [[-9, -22], [-4, -20.5], [-1, -17.5], [0, -13], [0, 4], [-.5, 6.6], [-1.6, 8.9], [-3.2, 10.7], [-5.2, 11.9], [-7.6, 12.5]], plusFace),
     button: loft(circle(48), [[27, -13], [27, 2], [26.6, 7], [25, 11.5], [21.5, 15], [16, 17.4], [8, 18.7], [0, 19]]),
     base: loft(circle(64), [[67, -12], [67, 0], [65, 3.5], [61, 5], [57.5, 3.5], [55.5, -1], [54, -12], [49, -24], [40, -29], [28, -31], [14, -31.5], [0, -31.5]]),
     stick: loft(circle(64), [[15, -4], [14, 30], [18, 34], [36, 36], [44, 38.5], [47.5, 42], [48.3, 46], [47, 50], [43.5, 52.6], [39.5, 53.2], [36, 51.6], [32, 48.4], [22, 46], [11, 45], [0, 44.7]]),
@@ -221,23 +252,28 @@ function build() {
     cross: balloon(left(plus(20)), 22, 20, 14),
     ring: torus(38, 13, 48, 20),
     ball: loft(circle(40), Array.from({ length: 21 }, (_, i) => { const a = Math.PI * (i / 20 - .5); return [Math.cos(a) * 40, Math.sin(a) * 40]; })),
-  };
-
-  const models = {
-    shapes: {},
-    shadows: { controller: shadow(half, 14, 560, 420, 80), pad: shadow(left(plus(11)), 2.5, 105, 105, 16) },
+  }, {
+    shadows: { controller: shadow(half, 14, 560, 420, 80) },
     // Where the controls sit, with the height of the body under them
     at: { wells: [[-226, 94], [226, 94]], sticks: [[-104, -34], [104, -34]], home: [0, 52], wellZ: front(226, 94), stickZ: front(104, -34), homeZ: front(0, 52), keyZ: front(44, 131) },
-  };
-  const move = [];
-  for (const [name, m] of Object.entries(shapes)) {
-    const data = new Float32Array(m.p.length * 2);
-    for (let v = 0; v < m.p.length; v += 3) data.set([m.p[v], m.p[v + 1], m.p[v + 2], m.n[v], m.n[v + 1], m.n[v + 2]], v * 2);
-    const index = new Uint16Array(m.i);
-    models.shapes[name] = { data, index };
-    move.push(data.buffer, index.buffer);
-  }
-  return [models, move];
+  });
+
+  // The large shapes behind the games and the contact details. The triangle points up here and is turned on the page.
+  const bigPlay = rounded([[0, 60], [-56, -36], [56, -36]], 36, 16);
+  const bigStar = rounded(Array.from({ length: 10 }, (_, i) => { const a = Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 40 : 66; return [Math.cos(a) * r, Math.sin(a) * r]; }), 22, 10);
+  const bigHeart = softened([...heart.map(([x, y]) => [-x * 1.08, y * 1.12]), ...heart.slice(1, -1).reverse().map(([x, y]) => [x * 1.08, y * 1.12])], 300, 230);
+
+  const puck = [[-9, -22], [-4, -20.5], [-1, -17.5], [0, -13], [0, 4], [-.5, 6.6], [-1.6, 8.9], [-3.2, 10.7], [-5.2, 11.9], [-7.6, 12.5]], flat = [[.75, 0], [.5, 0], [.25, 0], [0, 0]];
+  const soft = points => shadow(left(points), 2.5, 105, 105, 16);
+  yield pack({
+    bigPlus: loft(edge(plus(11), 420), puck, plusFace),
+    bigRing: torus(48, 14, 112, 36),
+    bigPlay: loft(edge(bigPlay, 300), puck, flat),
+    bigStar: loft(edge(bigStar, 400), puck, flat),
+    bigHeart: loft(edge(bigHeart, 360), puck, flat),
+  }, {
+    shadows: { bigPlus: soft(plus(11)), bigRing: ringShadow(48, 14, 2.5, 105, 16), bigPlay: soft(bigPlay), bigStar: soft(bigStar), bigHeart: soft(bigHeart.filter((_, i) => i % 6 === 0)) },
+  });
 }
 
-if (typeof window === "undefined") self.onmessage = () => self.postMessage(...build());
+if (typeof window === "undefined") self.onmessage = () => { for (const part of build()) self.postMessage(...part); };

@@ -1,5 +1,5 @@
-/* The 3D effects on the home page: the moving game controller at the top, the direction pad behind the contact details,
-   and the game pictures that tilt with the mouse. Everything is drawn here, without an outside library.
+/* The 3D effects on the home page: the moving game controller at the top, the room behind the games, the direction pad
+   behind the contact details, and the game pictures that tilt with the mouse. Everything is drawn here, without an outside library.
    The still pictures stay when a device cannot show 3D, or when the visitor asked for less motion or less data. */
 "use strict";
 
@@ -77,6 +77,10 @@
     pad: skin("#3a1a80", .8, .25),
   };
 
+  /* The four looks of the games section, one after the other: large shape and its colour, wall, light behind the pictures */
+  const LOOKS = [["bigRing", "#4c22a6", "#2e1468", "#ff6fae"], ["bigPlay", "#43279e", "#28186d", "#5aa8ff"], ["bigStar", "#5c229c", "#3a1466", "#b36bff"], ["bigHeart", "#42299f", "#261a6f", "#6cb4ff"]]
+    .map(([shape, body, wall, glow], i) => ({ shape, look: skin(body, .7, .35), wall: color(wall), glow: color(glow), turn: i === 1 ? -Math.PI / 2 : 0 }));
+
   /* ---------- Programs for the graphics chip ---------- */
 
   const VERTEX = `#version 300 es
@@ -96,6 +100,7 @@
     uniform vec3 uEye, uLamp, uColor, uMark;
     uniform vec4 uLook, uShade;  // uLook: roughness, shine, soft edge, haze
     uniform float uGlow;
+    uniform vec3 uSpots[3], uGlows[3];  // coloured lights: place and colour
     uniform int uKind;
     out vec4 outColor;
 
@@ -173,6 +178,11 @@
       vec3 light = vec3(1., .96, .98) * 1.12 * pow(near, 1.15) * max(dot(n, lamp) * .92 + .08, 0.) * lit;
       light += mix(vec3(.16, .07, .34), vec3(.42, .34, .82), n.y * .5 + .5) * .5 * open;
       light += vec3(.22, .5, 1.) * .3 * max(dot(n, normalize(vec3(.9, -.1, .3))), 0.) * open;
+      for (int i = 0; i < 3; i++) {
+        vec3 way = uSpots[i] - vPos;
+        float far = dot(way, way), reach = 1. / (1. + far / 2.2e5);
+        light += uGlows[i] * reach * reach * max(dot(n, way), 0.) / sqrt(far + 1.) * open;
+      }
       float fresnel = .045 + .8 * pow(1. - facing, 5.);
       vec3 c = base * light + studio(reflect(-v, n), lamp, rough) * fresnel * shine * open * mix(.35, 1., lit) + base * uGlow;
 
@@ -203,10 +213,69 @@
       outColor = vec4(vec3(.055, .02, .16) * a, a);
     }`;
 
+  /* The wall behind the games, with raised controller symbols that slowly breathe */
+  const WALL_VERTEX = `#version 300 es
+    layout(location = 0) in vec2 aPos;
+    uniform mat4 uView; uniform vec4 uWall;  // half width, half height, depth, how far the page has moved
+    out vec3 vPos; out float vUp;
+    void main() {
+      vPos = vec3(aPos * uWall.xy, uWall.z); vUp = aPos.y * .5 + .5;
+      gl_Position = uView * vec4(vPos, 1.);
+    }`;
+
+  const WALL_FRAGMENT = `#version 300 es
+    precision highp float;
+    in vec3 vPos; in float vUp;
+    uniform vec3 uLamp, uTint[3], uSpots[3], uGlows[3];
+    uniform vec4 uWall; uniform float uTime;
+    out vec4 outColor;
+
+    // Distance to the edge of a plus, a ring, a triangle or a dot
+    float symbol(vec2 p, float kind) {
+      if (kind < .34) { p = abs(p); p = p.y > p.x ? p.yx : p; return length(max(p - vec2(31., 8.), 0.)) - 7.; }
+      if (kind < .62) return abs(length(p) - 28.) - 9.;
+      if (kind < .86) {
+        p.x = abs(p.x) - 23.; p.y += 13.3;
+        if (p.x + 1.732 * p.y > 0.) p = vec2(p.x - 1.732 * p.y, -1.732 * p.x - p.y) / 2.;
+        p.x -= clamp(p.x, -46., 0.);
+        return -length(p) * sign(p.y) - 11.;
+      }
+      return length(p) - 15.;
+    }
+
+    void main() {
+      vec2 p = vPos.xy - vec2(0., uWall.w), size = vec2(230., 200.);
+      float row = floor(p.y / size.y);
+      p.x += mod(row, 2.) * size.x * .5;
+      vec2 cell = vec2(floor(p.x / size.x), row), q = p - (cell + .5) * size;
+      float chance = fract(sin(dot(cell, vec2(12.9898, 78.233))) * 43758.5453), kind = fract(chance * 7.31), a = chance * 6.283;
+      mat2 turn = mat2(cos(a), sin(a), -sin(a), cos(a));
+      float rise = .55 + .45 * sin(uTime * .9 + cell.x * .8 - cell.y * .6), d = symbol(turn * q, kind);
+
+      // Rounded edge of the symbol, and its shadow on the wall
+      vec2 lean = vec2(0.);
+      if (abs(d + 2.) < 7.) {
+        float up = (d + 9.) / 14.;
+        lean = vec2(symbol(turn * (q + vec2(.8, 0.)), kind) - symbol(turn * (q - vec2(.8, 0.)), kind), symbol(turn * (q + vec2(0., .8)), kind) - symbol(turn * (q - vec2(0., .8)), kind)) / 1.6 * up * (1. - up) * 4.4 * rise;
+      }
+      float shade = 1. - .34 * rise * (1. - smoothstep(-12., 14., symbol(turn * (q - vec2(9., -11.) * (.4 + rise)), kind))) * smoothstep(-4., 4., d);
+      shade *= 1. + .16 * rise * (1. - smoothstep(-6., 2., d));
+
+      vec3 n = normalize(vec3(lean, 1.)), way = uLamp - vPos, tint = vUp > .5 ? mix(uTint[1], uTint[0], vUp * 2. - 1.) : mix(uTint[2], uTint[1], vUp * 2.);
+      vec3 c = tint * (.5 + 1.5 * pow(4.2e6 / dot(way, way), 1.2) * max(dot(n, normalize(way)), 0.));
+      for (int i = 0; i < 3; i++) {
+        way = uSpots[i] - vPos;
+        float far = dot(way, way), reach = 1. / (1. + far / 2.2e5);
+        c += (tint * 1.6 + .035) * uGlows[i] * reach * reach * max(dot(n, way), 0.) / sqrt(far + 1.);
+      }
+      c = pow(c * shade, vec3(1. / 2.2)) + (fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453) - .5) / 160.;  // hides colour steps
+      outColor = vec4(c, 1.);
+    }`;
+
   /* ---------- One moving picture ---------- */
 
   /* Adds a canvas to a section, keeps its size right and draws only while it can be seen */
-  function stage(host, models, build) {
+  function stage(host, models, build, { holder = host, more = [] } = {}) {
     const canvas = document.createElement("canvas");
     canvas.className = "scene";
     canvas.setAttribute("aria-hidden", "true");
@@ -222,13 +291,20 @@
       gl.linkProgram(program);
       return program;
     };
-    const programs = [link(VERTEX, FRAGMENT), link(SHADOW_VERTEX, SHADOW_FRAGMENT)], [solid, flat] = programs;
+    const programs = [[VERTEX, FRAGMENT], [SHADOW_VERTEX, SHADOW_FRAGMENT], ...more].map(source => link(...source)), [solid, flat, back] = programs;
     const later = gl.getExtension("KHR_parallel_shader_compile");
     const uniforms = program => Object.fromEntries(Array.from({ length: gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS) },
-      (_, i) => gl.getActiveUniform(program, i).name).map(name => [name, gl.getUniformLocation(program, name)]));
+      (_, i) => gl.getActiveUniform(program, i).name).map(name => [name.replace("[0]", ""), gl.getUniformLocation(program, name)]));
     const upload = (type, data) => { gl.bindBuffer(type, gl.createBuffer()); gl.bufferData(type, data, gl.STATIC_DRAW); };
 
     const shapes = {}, shadows = {};
+    let square;
+    const useSquare = () => {
+      if (square) return gl.bindVertexArray(square);
+      gl.bindVertexArray(square = gl.createVertexArray());
+      upload(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]));
+      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    };
     const shapeOf = name => {
       if (shapes[name]) return shapes[name];
       const { data, index } = models.shapes[name], vao = gl.createVertexArray();
@@ -239,34 +315,46 @@
     };
     const shadowOf = name => {
       if (shadows[name]) return shadows[name];
-      const map = models.shadows[name], vao = gl.createVertexArray();
-      gl.bindVertexArray(vao);
-      upload(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]));
-      gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      const map = models.shadows[name], texture = gl.createTexture();
+      gl.bindTexture(gl.TEXTURE_2D, texture);
       gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, map.w, map.h, 0, gl.RED, gl.UNSIGNED_BYTE, map.data);
       for (const [key, value] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, key, value);
-      return shadows[name] = { vao, map };
+      return shadows[name] = { texture, map };
     };
 
-    let u, w, scene, sized = false, seen = false, running = false, last = 0, time = 0, quality = 1, slow = [];
+    let u, w, behind, scene, sized = false, seen = false, running = false, last = 0, time = 0, quality = 1, slow = [];
 
     /* Drawing tools for the scenes */
     const tools = {
-      host, at: models.at,
+      host, canvas, at: models.at,
       camera({ x, y, distance, wide, high, lamp }) {
         const far = 7000, near = 200, a = (far + near) / (far - near), b = -2 * far * near / (far - near);
         const view = [distance / wide, 0, 0, 0, 0, distance / high, 0, 0, -x / wide, -y / high, -a, -1, 0, 0, a * distance + b, distance];
+        if (back) { gl.useProgram(back); gl.uniformMatrix4fv(behind.uView, false, view); gl.uniform3fv(behind.uLamp, lamp); }
         gl.useProgram(flat); gl.uniformMatrix4fv(w.uView, false, view);
         gl.useProgram(solid); gl.uniformMatrix4fv(u.uView, false, view); gl.uniform3f(u.uEye, x, y, distance); gl.uniform3fv(u.uLamp, lamp);
       },
       shadow(name, model, from, to, strength) {
-        const { vao, map } = shadowOf(name);
-        gl.useProgram(flat); gl.disable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE);
+        const { texture, map } = shadowOf(name);
+        gl.useProgram(flat); gl.depthMask(false); gl.disable(gl.CULL_FACE);
+        gl.bindTexture(gl.TEXTURE_2D, texture);
         gl.uniformMatrix4fv(w.uModel, false, model); gl.uniform4f(w.uMap, map.w, map.h, map.step, map.y1); gl.uniform3f(w.uFade, from, to, strength);
-        gl.bindVertexArray(vao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-        gl.useProgram(solid); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
+        useSquare(); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.useProgram(solid); gl.depthMask(true); gl.enable(gl.CULL_FACE);
+      },
+      /* Up to three coloured lights: [place, colour]. On the wall they shine from closer to it. */
+      lights(list, closer) {
+        const glows = list.flatMap(([, glow]) => glow);
+        gl.useProgram(back); gl.uniform3fv(behind.uSpots, list.flatMap(([[x, y, z]]) => [x, y, z - closer])); gl.uniform3fv(behind.uGlows, glows);
+        gl.useProgram(solid); gl.uniform3fv(u.uSpots, list.flatMap(([spot]) => spot)); gl.uniform3fv(u.uGlows, glows);
+      },
+      wall({ x, y, distance, wide, high }, depth, moved, tints, t) {
+        const far = (distance - depth) / distance;
+        gl.useProgram(back);
+        gl.uniform4f(behind.uWall, wide * far + Math.abs(x) + 20, high * far + Math.abs(y) + 20, depth, moved); gl.uniform3fv(behind.uTint, tints.flat()); gl.uniform1f(behind.uTime, t);
+        useSquare(); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        gl.useProgram(solid);
       },
       draw(name, model, look, { glow = 0, soft = 0, haze = 0 } = {}) {
         const shape = shapeOf(name);
@@ -292,8 +380,8 @@
         // Wait until the graphics chip has prepared the programs, so the page never stalls
         if (later && !programs.every(p => gl.getProgramParameter(p, later.COMPLETION_STATUS_KHR))) return;
         if (!programs.every(p => gl.getProgramParameter(p, gl.LINK_STATUS))) return stop();
-        [u, w] = programs.map(uniforms);
-        gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
+        [u, w, behind] = programs.map(uniforms);
+        gl.enable(gl.SCISSOR_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE);
         scene = build(tools);
         last = now;
       }
@@ -309,12 +397,16 @@
         if (usual > .038) { if (quality < .5) return stop(); quality *= .7; sized = false; }
       }
       if (!sized) {
-        const W = host.clientWidth, H = host.clientHeight, ratio = min(devicePixelRatio || 1, 2, Math.sqrt(3.2e6 / (W * H))) * quality;
+        const W = canvas.clientWidth, H = canvas.clientHeight, ratio = min(devicePixelRatio || 1, 2, Math.sqrt(3.2e6 / (W * H))) * quality;
         canvas.width = Math.round(W * ratio); canvas.height = Math.round(H * ratio);
         gl.viewport(0, 0, canvas.width, canvas.height);
         scene.layout(W, H);
         sized = true;
       }
+      // Draw only the part that is in the window, and a little more for fast scrolling
+      const box = canvas.getBoundingClientRect(), k = canvas.height / box.height, spare = innerHeight * .3;
+      const from = clamp(-box.top - spare, 0, box.height), to = clamp(innerHeight - box.top + spare, 0, box.height);
+      gl.scissor(0, Math.floor((box.height - to) * k), canvas.width, Math.ceil((to - from) * k));
       time += dt;
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       scene.draw(time, dt);
@@ -328,16 +420,16 @@
     const fit = new ResizeObserver(() => { sized = false; });
     canvas.addEventListener("webglcontextlost", stop);
     calm.addEventListener("change", stop);
-    host.append(canvas);
-    watch.observe(host); fit.observe(host);
+    holder.append(canvas);
+    watch.observe(host); fit.observe(host); fit.observe(canvas);
   }
 
   /* Where the mouse or finger is over a section, from -1 to 1. A finger lets go again, a mouse stays.
      On phones that allow it, tilting the phone works too. */
-  function follow(host, tapped) {
+  function follow(host, tapped, frame = host) {
     const p = { x: 0, y: 0, tx: 0, ty: 0, until: 0, level: null };
     const aim = event => {
-      const box = host.getBoundingClientRect();
+      const box = frame.getBoundingClientRect();
       p.tx = clamp((event.clientX - box.left) / box.width * 2 - 1, -1, 1);
       p.ty = clamp(1 - (event.clientY - box.top) / box.height * 2, -1, 1);
       p.until = event.pointerType === "mouse" ? Infinity : performance.now() + 1600;
@@ -366,8 +458,9 @@
 
   /* ---------- Floating game pieces ---------- */
 
-  /* Each piece: shape, surface, place on the screen, depth, size, soft edge. Places are measured from "home" in controller units. */
-  function floating(list, home) {
+  /* Each piece: shape, surface, place on the screen, depth, size, soft edge. Places are measured from "home" in controller units.
+     "middle" is where the viewer looks from. */
+  function floating(list, home, middle = home) {
     const pieces = list.map(([shape, look, x, y, z, size, soft = 0], i) => (
       { shape, look: SKIN[look], x, y, z, size, soft, seed: i * 2.399, slide: [spring(14, 3.2), spring(14, 3.2)], spin: spring(5, 2.2) }
     )).sort((a, b) => a.z - b.z);
@@ -379,17 +472,37 @@
           p.slide[0].v += dx / far * power; p.slide[1].v += dy / far * power; p.spin.v += power * .012 * (p.seed % 2 > 1 ? 1 : -1);
         }
       },
-      draw({ draw }, t, dt, { distance, wide }, front) {
+      /* Makes everything turn, for example while scrolling */
+      stir(force) { for (const p of pieces) p.spin.v += force * (p.seed % 2 > 1 ? 1 : -1); },
+      /* "space" may shrink a piece that has no room: place, depth and radius in, part of its size out */
+      draw({ draw }, t, dt, { distance, wide }, front, space = () => 1) {
         pieces.forEach((p, i) => {
           if (p.z > 0 !== front || Math.abs(home.x + p.x) > wide + 90) return;
           // At the start the pieces fly out from behind "home" to their own places. Those further away just grow.
           const go = overshoot((t - .35 - i * .06) / 1.5), way = Math.abs(p.x) > 600 ? 1 : go, stretch = (distance - p.z) / distance, s = p.seed, turn = p.spin.to(0, dt);
           const x = (p.x + p.slide[0].to(0, dt) + 12 * sin(t * .37 + s)) * way, y = (p.y + p.slide[1].to(0, dt) + 17 * sin(t * .53 + s * 1.7)) * way;
-          if (go <= 0) return;
-          draw(p.shape, place(home.x + x * stretch, home.y + y * stretch, p.z,
-            .35 * sin(t * .43 + s) + turn * .4, .6 * sin(t * .31 + s * 1.3) + turn, .3 * sin(t * .27 + s * 2.1), p.size * go * stretch), p.look,
+          const px = middle.x + (home.x + x - middle.x) * stretch, py = home.y + y * stretch, free = space(px, py, p.z, 56 * p.size * stretch);
+          if (go <= 0 || free <= 0) return;
+          draw(p.shape, place(px, py, p.z,
+            .35 * sin(t * .43 + s) + turn * .4, .6 * sin(t * .31 + s * 1.3) + turn, .3 * sin(t * .27 + s * 2.1), p.size * go * free * stretch), p.look,
             { soft: p.soft, haze: clamp(-p.z / 1900, 0, .55) });
         });
+      },
+    };
+  }
+
+  /* Pieces that jump out towards the viewer, turn and fall */
+  function jumping() {
+    const list = [];
+    return {
+      add(shape, look, from, t) { list.push({ shape, look, from, born: t }); if (list.length > 9) list.shift(); },
+      draw({ draw }, t, where) {
+        for (const { shape, look, from, born } of list) {
+          const age = t - born, seed = born * 7, side = sin(seed);
+          if (age > 2.2) continue;
+          const [x, y, z] = where(from);
+          draw(shape, place(x + side * 150 * age, y + 420 * age - 400 * age * age, z + 230 * age, .5 * sin(age * 2 + seed), age * 2.6, side * age, .62 * overshoot((age + .06) / .4)), SKIN[look]);
+        }
       },
     };
   }
@@ -407,7 +520,7 @@
     };
     const BUTTONS = [["x", "blue", "star"], ["a", "pink", "heart"], ["b", "blue", "ring"], ["y", "pink", "ball"]];
     const pressed = BUTTONS.map(() => spring(1100, 42)), pad = [spring(900, 38), spring(900, 38)], kick = [spring(90, 7), spring(90, 7)];
-    const sticks = at.sticks.map(() => [spring(260, 22), spring(260, 22)]), held = {}, pops = [];
+    const sticks = at.sticks.map(() => [spring(260, 22), spring(260, 22)]), held = {}, pops = jumping();
 
     /* The controller plays by itself: first the famous cheat code, then freely. [second, control] */
     const LOOP = 15.5;
@@ -419,8 +532,7 @@
       held[name] = clock + .17; light = 1;
       kick[0].v -= y * .0042 * strong; kick[1].v += x * .0036 * strong;
       pieces.push(x, y, button ? 70 : 26);
-      if (button) pops.push({ x, y, look: SKIN[button[1]], shape: button[2], born: clock, seed: clock * 7 });
-      if (pops.length > 9) pops.shift();
+      if (button) pops.add(button[2], button[1], [x, y], clock);
     }
 
     /* A tap or click presses the nearest control */
@@ -498,13 +610,141 @@
         part("pill", "pink", -44, 131, at.keyZ); part("play", "blue", 40, 131, at.keyZ);
 
         // Every round button lets a small piece jump out towards the viewer
-        for (const p of pops) {
-          const age = t - p.born;
-          if (age > 2.2) continue;
-          const [x, y, z] = mul(body, place(p.x, p.y, at.wellZ + 10)).slice(12), side = sin(p.seed);
-          draw(p.shape, place(x + side * 150 * age, y + 420 * age - 400 * age * age, z + 230 * age, .5 * sin(age * 2 + p.seed), age * 2.6, side * age, .62 * overshoot((age + .06) / .4)), p.look);
-        }
+        pops.draw(tools, t, ([x, y]) => mul(body, place(x, y, at.wellZ + 10)).slice(12));
         pieces.draw(tools, t, dt, eye, true);
+      },
+    };
+  }
+
+  /* ---------- The room behind the games ---------- */
+
+  /* Small pieces around each game */
+  const PIECES = [
+    [["star", "ice"], ["ball", "blue"], ["cross", "violet"], ["heart", "pink"], ["ring", "blue"]],
+    [["heart", "pink"], ["ball", "ice"], ["star", "violet"], ["ring", "blue"], ["cross", "pink"]],
+    [["cross", "blue"], ["ball", "pink"], ["ring", "violet"], ["star", "ice"], ["heart", "pink"]],
+    [["ring", "pink"], ["heart", "ice"], ["ball", "blue"], ["cross", "violet"], ["star", "blue"]],
+  ];
+  /* Their places on wide screens: across and down in sizes of the pictures, depth and size. Never behind the words. */
+  const PLACES = [
+    [[.07, -.03, -260, .85], [.86, -.08, -420, .5], [-.07, .62, -180, .75], [.36, 1.09, -300, .7], [1.86, -.06, -500, .95]],
+    [[.9, -.03, -240, .8], [.14, -.06, -460, .5], [-.06, .3, -200, .8], [-.015, .94, -320, .75], [1.68, .02, -380, .7]],
+    [[.5, -.05, -260, .75], [-.055, .12, -200, .6], [.93, 1.07, -300, .8], [1.86, .92, -420, .85], [1.72, -.09, -360, .6]],
+    [[.08, -.05, -240, .8], [.82, -.07, -400, .6], [-.065, .5, -180, .65], [.6, 1.08, -300, .75], [1.87, .08, -460, .95]],
+  ];
+
+  function room(tools) {
+    const { host, canvas, draw, shadow, camera, lights, wall } = tools, DEPTH = -330, WALL = -800;
+    const pointer = follow(host, null, canvas), pops = jumping();
+    const rows = Array.from(host.querySelectorAll(".game"), (game, i) => ({ ...LOOKS[i % LOOKS.length], game, media: game.querySelector(".media"), i, home: { x: 0, y: 0 } }));
+    const dots = Array.from({ length: 34 }, (_, i) => {
+      const any = k => { const v = sin(i * 127.1 + k * 311.7) * 43758.5453; return v - Math.floor(v); };
+      return { x: any(1) * 2 - 1, y: any(2), z: -640 + any(3) * 760, size: .05 + any(4) * .07, look: SKIN[["ice", "pink", "blue"][i % 3]], seed: any(5) * 6.3 };
+    });
+    let W = 1, H = 1, scale = 1, wide = 1, high = 1, distance = 1700, far = 1, top = 0, clock = 0, hold = 0, clicks = 0, reach = 1, title;
+
+    /* From page pixels inside the section to places in the room. "top" is how far the section has moved under the picture. */
+    const across = x => (x - W / 2) / scale, level = y => (top + H / 2 - y) / scale;
+    /* Where something is inside the section, without its tilt */
+    const spot = element => { let x = 0, y = 0; for (let e = element; e && e !== host; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; } return { x, y, w: element.offsetWidth, h: element.offsetHeight }; };
+    /* The same for the words of an element, as wide as the words really are */
+    const text = element => {
+      const range = document.createRange(), box = host.getBoundingClientRect();
+      range.selectNodeContents(element);
+      const words = range.getBoundingClientRect();
+      return { x: words.left - box.left, y: words.top - box.top, w: words.width, h: words.height };
+    };
+    /* The colour of the wall changes slowly from game to game */
+    const tint = y => {
+      const i = rows.findIndex(row => row.middle > y);
+      if (i < 1) return rows[i < 0 ? rows.length - 1 : 0].wall;
+      const a = rows[i - 1], b = rows[i], k = smooth(a.middle, b.middle, y);
+      return a.wall.map((v, c) => v + (b.wall[c] - v) * k);
+    };
+
+    /* A click or tap beside the pictures lets a piece jump out, and moving over the pictures pushes the pieces around them */
+    host.addEventListener("click", event => {
+      if (event.target.closest("a, button")) return;
+      const box = canvas.getBoundingClientRect(), x = across(event.clientX - box.left), y = event.clientY - box.top + top;
+      pops.add(PIECES[clicks % 4][clicks % 5][0], ["pink", "blue", "violet"][clicks++ % 3], [x, y], clock);
+      for (const row of rows) row.pieces?.push(x - row.home.x, level(y) - row.home.y, 90);
+    });
+    for (const row of rows) row.media.addEventListener("pointerenter", event => { if (event.pointerType === "mouse") row.pieces?.push(0, 0, 70); });
+
+    return {
+      layout(width, height) {
+        W = width; H = height; scale = clamp(W / 1600, .52, .82); wide = W / 2 / scale; high = H / 2 / scale;
+        // Wide windows are seen from further away, so nothing looks stretched at the sides
+        distance = max(1700, wide * 1.7); far = (distance - DEPTH) / distance;
+        title = Array.from(host.querySelectorAll(".section-title, .section-sub"), text);
+        for (const row of rows) {
+          const flat = getComputedStyle(row.game, "::before"), side = parseFloat(flat.width), g = spot(row.game), m = spot(row.media);
+          row.x = across(g.x + parseFloat(flat.left) + side / 2); row.y = g.y + parseFloat(flat.top) + side / 2; row.size = side / 128 / scale;
+          row.middle = m.y + m.h / 2; row.home.x = across(m.x + m.w / 2); row.end = g.y + g.h; row.tall = g.h / 2 / scale + 300;
+          row.words = [...Array.from(row.game.querySelectorAll("h3, .genre, .game-info > p, .features li"), text), ...Array.from(row.game.querySelectorAll(".btn, .soon, .legal a"), spot)];
+          let places = PLACES[row.i % 4].map(([x, y, z, size]) => [m.x + m.w * x, m.y + m.h * y, z, size]);
+          // Very wide screens have room for two more at the sides
+          if (W > 1700) places.push([m.x * .3, m.y + m.h * (row.i % 2 ? .75 : .3), -420, .95], [W - m.x * .34, m.y + m.h * (row.i % 2 ? .35 : .8), -380, .9]);
+          if (W <= 960) {
+            // Small screens: beside the name, beside the button and behind the upper edge of the pictures
+            const name = spot(row.game.querySelector(".game-head")), button = spot(row.game.querySelector(".actions").firstElementChild), edge = W - max(46, W * .11);
+            places = [[edge, name.y + name.h / 2, -60, .95], [m.x + m.w * .24, m.y - 8, -260, .7], [edge - 8, button.y + button.h / 2, -60, .85], [m.x + m.w * .8, m.y - 14, -420, .5]];
+          }
+          row.pieces = floating(places.map(([x, y, z, size], i) => [...PIECES[row.i % 4][i % 5], across(x) - row.home.x, (row.middle - y) / scale, z, size]), row.home, { x: 0 });
+        }
+        // How far the light of a game reaches: never further than to the next game
+        reach = min(high * 1.35, ...rows.slice(1).map((row, i) => (row.middle - rows[i].middle) / scale));
+      },
+
+      draw(t, dt) {
+        const before = top;
+        clock = t; top = canvas.getBoundingClientRect().top - host.getBoundingClientRect().top;
+        const speed = Math.abs(top - before) < H ? (top - before) / max(dt, .008) : 0;
+        pointer.update(dt);
+        hold += ((performance.now() < pointer.until ? 1 : 0) - hold) * (1 - Math.exp(-dt * 3));
+        const eye = { x: pointer.x * 90, y: pointer.y * 60, distance, wide, high, lamp: [-820 + pointer.x * 420, 940 + pointer.y * 260, 900] };
+        camera(eye);
+
+        // Every game in view is lit from behind in its own colour. A third light follows the mouse, or wanders by itself.
+        for (const row of rows) { row.home.y = level(row.middle); row.near = clamp((reach - Math.abs(row.home.y)) / reach * 1.35, 0, 1); }
+        const lit = [...rows].sort((a, b) => b.near - a.near).slice(0, 2).map(row => [[row.home.x, row.home.y, -60], row.glow.map(c => c * row.near * (4.6 + .5 * sin(t * 1.3 + row.i)))]);
+        const idle = [wide * .75 * sin(t * .33), high * .6 * sin(t * .47 + 1)];
+        lit.push([[idle[0] + (pointer.x * wide - idle[0]) * hold, idle[1] + (pointer.y * high - idle[1]) * hold, 40], [1, .8, 2.3]]);
+        lights(lit, 500);
+
+        const seen = rows.filter(row => Math.abs(row.home.y) < high + row.tall), shades = [];
+        // Which part of its size a piece can have at a place without touching words, from 0 to 1
+        const words = [...title, ...seen.flatMap(row => row.words)], space = (x, y, z, radius) => {
+          const near = scale * distance / (distance - z), px = W / 2 + (x - eye.x) * near + eye.x * scale, py = top + H / 2 - (y - eye.y) * near - eye.y * scale;
+          let free = W;
+          for (const b of words) free = min(free, Math.hypot(max(b.x - px, px - b.x - b.w, 0), max(b.y - py, py - b.y - b.h, 0)));
+          const fits = clamp((free - 6) / (radius * near), 0, 1);
+          return fits * smooth(.25, .5, fits);
+        };
+        for (const row of seen) {
+          const passed = clamp(row.home.y / high, -1.3, 1.3), x = row.x * far, y = row.home.y + (row.middle - row.y) / scale * far;
+          const rx = .07 * sin(t * .5 + row.i) - passed * .42 - pointer.y * .12, ry = .14 * sin(t * .38 + row.i * 2) + pointer.x * .18, rz = row.turn - passed * .3 + .04 * sin(t * .3 + row.i);
+          draw(row.shape, place(x, y, DEPTH, rx, ry, rz, row.size * far), row.look);
+          const [lx, ly, lz] = eye.lamp, k = (WALL - lz) / (DEPTH - lz);
+          shades.push([row.shape, place(lx + (x - lx) * k, ly + (y - ly) * k, WALL + 8, 0, 0, rz, row.size * far * k), .22, .95, .55]);
+          // The pieces fly out from behind the pictures when the game comes into view
+          if (row.born === undefined && row.middle < top + H * .95 && row.end > top + H * .1) row.born = t;
+          if (row.born === undefined) continue;
+          row.pieces.stir(clamp(speed, -2500, 2500) * dt * .006);
+          row.pieces.draw(tools, t - row.born + .35, dt, eye, false, space);
+        }
+        pops.draw(tools, t, ([x, y]) => [x, level(y), 40]);
+
+        wall(eye, WALL, top / scale, [tint(top), tint(top + H / 2), tint(top + H)], t);
+        for (const shade of shades) shadow(...shade);
+
+        // Tiny lights drifting upwards. They fade out near words, where they would look like dirt.
+        for (const dot of W > 700 ? dots : dots.slice(0, 22)) {
+          const stretch = (distance - dot.z) / distance, span = 2 * high * stretch + 200;
+          const x = dot.x * (wide * stretch + 40) + 16 * sin(t * .3 + dot.seed), y = (dot.y * span + top / scale + t * (9 + dot.seed * 3)) % span - span / 2;
+          const free = space(x, y, dot.z, 56 * dot.size * stretch);
+          if (free > 0) draw("ball", place(x, y, dot.z, 0, 0, 0, dot.size * free * (1 + .25 * sin(t * 1.6 + dot.seed))), dot.look, { soft: .95, glow: .5 });
+        }
       },
     };
   }
@@ -537,7 +777,7 @@
         const rx = .1 * sin(t * .5) - pointer.y * .16 + passed * .5, ry = .16 * sin(t * .38 + 1) + pointer.x * .22, rz = roll + .03 * sin(t * .3);
         const eye = { x: home.x + pointer.x * 80, y: home.y + pointer.y * 50, distance: DISTANCE, wide, high, lamp: [home.x - 640, home.y + 760, 900] };
         camera(eye);
-        shadow("pad", place(home.x + 60 - ry * 120, home.y - 80 + rx * 90, -220, rx * .5, ry * .5, rz, size), .25, .9, .7);
+        shadow("bigPlus", place(home.x + 60 - ry * 120, home.y - 80 + rx * 90, -220, rx * .5, ry * .5, rz, size), .25, .9, .7);
         pieces.draw(tools, t, dt, eye, false);
         draw("bigPlus", place(home.x, home.y, 0, rx, ry, rz, size), SKIN.pad);
         pieces.draw(tools, t, dt, eye, true);
@@ -547,14 +787,24 @@
 
   /* ---------- Start ---------- */
 
-  const hero = document.querySelector(".hero"), contact = document.querySelector(".contact");
+  const [hero, games, contact] = [".hero", ".games", ".contact"].map(name => document.querySelector(name));
   if (!hero) return;
+  /* Starts a picture shortly before it scrolls into view */
+  const soon = (host, ...rest) => {
+    const near = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { near.disconnect(); stage(host, ...rest); } }, { rootMargin: "500px" });
+    near.observe(host);
+  };
   const worker = new Worker(new URL("models.js" + file.search, file));
+  let models;
   worker.onmessage = ({ data }) => {
+    if (!models) return stage(hero, models = data, controller);
+    // The large shapes come second. A short pause lets the top of the page start smoothly.
     worker.terminate();
-    stage(hero, data, controller);
-    const near = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) { near.disconnect(); stage(contact, data, directionPad); } }, { rootMargin: "500px" });
-    near.observe(contact);
+    Object.assign(models.shapes, data.shapes); Object.assign(models.shadows, data.shadows);
+    setTimeout(() => {
+      if (CSS.supports("overflow", "clip")) soon(games, models, room, { holder: games.querySelector(".backdrop"), more: [[WALL_VERTEX, WALL_FRAGMENT]] });
+      soon(contact, models, directionPad);
+    }, 500);
   };
   worker.postMessage("build");
 })();
