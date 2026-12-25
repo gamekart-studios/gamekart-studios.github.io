@@ -77,29 +77,49 @@ p, li { text-wrap: pretty; }
 /* Large round button shape behind the picture */
 .hero .wrap::before { content: ""; position: absolute; width: 760px; height: 760px; border-radius: 50%; background: var(--night-soft); left: 57%; top: 50%; transform: translateY(-50%); }
 
+/* Moving 3D pictures (3d/scene.js). They fade in over the still ones. */
+.scene { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0; transition: opacity .5s; }
+.is-3d .scene { opacity: 1; }
+.hero-pad, .contact::before { transition: opacity .5s; }
+.is-3d .hero-pad, .contact.is-3d::before { opacity: 0; }
+
 /* Sections */
 .section-title { font-size: clamp(34px, 4.4vw, 52px); font-weight: 800; }
 .section-sub { font-size: 19px; color: var(--ink-soft); margin: 12px 0 0; max-width: 620px; }
 
 /* Games */
 .games { padding: 88px 0 40px; }
-.game { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 28px 56px; align-items: center; padding: 56px 0; }
+.game { position: relative; perspective: 1400px; perspective-origin: 30% 50%; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 28px 56px; align-items: center; padding: 56px 0; }
 .game:first-of-type { padding-top: 40px; }
 .game + .game { border-top: 1px solid var(--line); }
+/* The pictures stand in 3D space: they follow the mouse (3d/scene.js) and the screenshots come forward */
+.media { transform-style: preserve-3d; transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .3s ease-out; }
 .trailer { position: relative; display: block; border-radius: var(--radius); overflow: hidden; text-decoration: none; }
-.trailer img { width: 100%; aspect-ratio: 1024 / 500; object-fit: cover; transition: transform .35s; }
-.trailer:hover img { transform: scale(1.025); }
+.trailer img { width: 100%; aspect-ratio: 1024 / 500; object-fit: cover; }
+/* Soft light that moves over the picture with the mouse */
+.trailer::after { content: ""; position: absolute; inset: 0; opacity: 0; transition: opacity .3s; background: radial-gradient(circle at var(--mx, 50%) var(--my, 0%), rgba(255, 255, 255, .34), transparent 42%); }
 .trailer-label {
   position: absolute; left: 16px; bottom: 16px; display: flex; align-items: center; gap: 10px;
   padding: 10px 18px 10px 14px; border-radius: 12px; background: var(--night); color: #fff; font-weight: 700; font-size: 16px; line-height: 1.4;
 }
 .trailer:hover .trailer-label { background: var(--violet); }
 .trailer-label svg { width: 18px; height: 18px; fill: currentColor; }
-.shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
-.shots a { display: block; border-radius: 12px; overflow: hidden; }
-.shots img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: transform .35s; }
+.shots { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 12px; transform-style: preserve-3d; }
+.shots a { display: block; border-radius: 12px; overflow: hidden; transition: transform .3s ease-out; }
+.shots img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
 .shots.portrait img { aspect-ratio: 9 / 16; }
-.shots a:hover img { transform: scale(1.05); }
+@media (hover: hover) and (min-width: 601px) and (prefers-reduced-motion: no-preference) {
+  .media:hover .trailer::after { opacity: 1; }
+  .media:hover .shots a { transform: translateZ(34px); }
+  .media .shots a:hover { transform: translateZ(84px); }
+}
+/* Lying pictures rise as they scroll into view, in browsers that know this effect */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .media { transform-origin: 50% 100%; animation: rise linear both; animation-timeline: view(); animation-range: entry 0% cover 42%; }
+    @keyframes rise { from { rotate: x 38deg; scale: .93; } to { rotate: x 0deg; scale: 1; } }
+  }
+}
 
 .game-head { display: flex; align-items: center; gap: 18px; }
 .game-icon { width: 84px; height: 84px; border-radius: 20px; flex: none; }
@@ -134,7 +154,7 @@ p, li { text-wrap: pretty; }
 .contact { position: relative; overflow: hidden; background: var(--night); color: #fff; padding: 88px 0; }
 /* Large direction-pad shape, cropped by the edge */
 .contact::before { content: ""; position: absolute; width: 940px; height: 940px; right: -290px; top: 50%; transform: translateY(-50%) rotate(-13deg); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -10 660 660'%3E%3Cpath d='M250 20a30 30 0 0 1 30-30h100a30 30 0 0 1 30 30v220h220a30 30 0 0 1 30 30v100a30 30 0 0 1-30 30H410v220a30 30 0 0 1-30 30H280a30 30 0 0 1-30-30V400H30a30 30 0 0 1-30-30V270a30 30 0 0 1 30-30h220z' fill='%232f1669'/%3E%3C/svg%3E") center / contain no-repeat; }
-.contact .wrap { position: relative; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px 72px; align-items: end; }
+.contact .wrap { position: relative; z-index: 1; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px 72px; align-items: end; }
 .contact .section-sub { color: var(--ice-soft); margin-bottom: 30px; }
 .contact .btn.light { overflow-wrap: anywhere; }
 .social-title { font-family: var(--head); font-weight: 700; font-size: 24px; line-height: 1.25; margin: 0 0 18px; }

@@ -22,8 +22,11 @@
   <link rel="icon" type="image/png" href="assets/img/favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Gabarito:wght@700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/styles.css?v=2">
+  <!-- The page opens right away and does not wait for the fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Gabarito:wght@700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <noscript><link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700&family=Gabarito:wght@700;800&display=swap" rel="stylesheet"></noscript>
+  <link rel="stylesheet" href="assets/styles.css?v=3">
+  <script src="assets/3d/scene.js?v=1" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -61,7 +64,7 @@
         <p class="section-sub">Free to play on Android, with family-friendly ads and no sign-ups.</p>
 
         <article class="game" id="sugar-pairs">
-          <div>
+          <div class="media">
             <a class="trailer" href="https://www.youtube.com/watch?v=mFRO_z-AUHQ" data-video="mFRO_z-AUHQ" data-title="Sugar Pairs gameplay trailer" target="_blank" rel="noopener">
               <img src="assets/img/sugar-pairs-banner.jpg" alt="Sugar Pairs banner with the mascot in a candy land" width="1024" height="500">
               <span class="trailer-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.9l14-8.5a1 1 0 0 0 0-1.8l-14-8.5A1 1 0 0 0 6 3.5z"/></svg>Watch trailer</span>
@@ -97,7 +100,7 @@
         </article>
 
         <article class="game" id="gumdrop-dash">
-          <div>
+          <div class="media">
             <a class="trailer" href="https://www.youtube.com/watch?v=_F68cdBNy2E" data-video="_F68cdBNy2E" data-title="Gumdrop Dash gameplay trailer" data-portrait target="_blank" rel="noopener">
               <img src="assets/img/gumdrop-dash-banner.jpg" alt="Gumdrop Dash banner with the mascot running through candy town" width="1200" height="586">
               <span class="trailer-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.9l14-8.5a1 1 0 0 0 0-1.8l-14-8.5A1 1 0 0 0 6 3.5z"/></svg>Watch trailer</span>
@@ -132,7 +135,7 @@
         </article>
 
         <article class="game" id="gumdrop-blast">
-          <div>
+          <div class="media">
             <a class="trailer" href="https://www.youtube.com/watch?v=CSEzNzM2Evg" data-video="CSEzNzM2Evg" data-title="Gumdrop Blast gameplay trailer" target="_blank" rel="noopener">
               <img src="assets/img/gumdrop-blast-banner.jpg" alt="Gumdrop Blast banner with the mascot on the candy cannon" width="1200" height="586">
               <span class="trailer-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.9l14-8.5a1 1 0 0 0 0-1.8l-14-8.5A1 1 0 0 0 6 3.5z"/></svg>Watch trailer</span>
@@ -167,7 +170,7 @@
         </article>
 
         <article class="game" id="gumdrop-flap">
-          <div>
+          <div class="media">
             <a class="trailer" href="https://www.youtube.com/watch?v=8AMfmqmMdms" data-video="8AMfmqmMdms" data-title="Gumdrop Flap gameplay trailer" target="_blank" rel="noopener">
               <img src="assets/img/gumdrop-flap-banner.jpg" alt="Gumdrop Flap banner with the winged mascot flying over candy land" width="1200" height="586">
               <span class="trailer-label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17a1 1 0 0 0 1.5.9l14-8.5a1 1 0 0 0 0-1.8l-14-8.5A1 1 0 0 0 6 3.5z"/></svg>Watch trailer</span>
