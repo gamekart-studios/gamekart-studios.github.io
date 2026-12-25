@@ -113,6 +113,9 @@ section { padding: 48px 0; }
 .mini-card p { margin: 0; color: var(--ink-soft); }
 
 .contact { text-align: center; background: linear-gradient(135deg, #ffe3ef, #ece2ff); border-radius: var(--radius); padding: 40px 24px; box-shadow: var(--shadow); }
+.social-title { margin: 26px 0 12px; font-weight: 700; }
+.social { justify-content: center; }
+.social svg { width: 20px; height: 20px; flex: none; fill: none; stroke: var(--pink-deep); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* Policy page */
 .policy { background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: clamp(22px, 4vw, 44px); margin: 40px auto; max-width: 860px; }
